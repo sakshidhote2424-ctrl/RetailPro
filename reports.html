@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports - RetailPro</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>RetailPro</h2>
+        <p class="menu-title">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('products') }}">Products</a>
+        <a href="{{ url_for('categories') }}">Categories</a>
+        <a href="{{ url_for('customers') }}">Customers</a>
+        <a href="{{ url_for('sales') }}">Sales & Billing</a>
+        <a class="active" href="{{ url_for('reports') }}">Reports</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Reports Management</h1>
+                <p>View your store's business performance.</p>
+            </div>
+
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </header>
+
+        <section class="report-cards">
+
+            <div class="report-card">
+                <h3>Total Revenue</h3>
+                <h2>₹{{ "%.2f"|format(total_revenue) }}</h2>
+            </div>
+
+            <div class="report-card">
+                <h3>Total Bills</h3>
+                <h2>{{ total_bills }}</h2>
+            </div>
+
+            <div class="report-card">
+                <h3>Total Products</h3>
+                <h2>{{ total_products }}</h2>
+            </div>
+
+            <div class="report-card">
+                <h3>Total Customers</h3>
+                <h2>{{ total_customers }}</h2>
+            </div>
+
+        </section>
+
+        <section class="welcome">
+            <h2>Best-Selling Products</h2>
+
+            <table border="1" cellpadding="12"
+                   cellspacing="0" width="100%">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Quantity Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in best_selling %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.quantity_sold }}</td>
+                        <td>₹{{ item.revenue }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3">No sales data available yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="welcome">
+            <h2>Low Stock Products</h2>
+            <p>Products with 10 or fewer items remaining.</p>
+
+            <table border="1" cellpadding="12"
+                   cellspacing="0" width="100%">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Available Stock</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in low_stock %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.stock_quantity }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2">No low-stock products found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="welcome">
+            <h2>Recent Sales</h2>
+
+            <table border="1" cellpadding="12"
+                   cellspacing="0" width="100%">
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sale in recent_sales %}
+                    <tr>
+                        <td>{{ sale.sale_id }}</td>
+                        <td>{{ sale.sale_date }}</td>
+                        <td>{{ sale.customer_name or 'Walk-in Customer' }}</td>
+                        <td>₹{{ sale.grand_total }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No sales recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+</body>
+</html>

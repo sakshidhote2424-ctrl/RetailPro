@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Customer - RetailPro</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>RetailPro</h2>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('products') }}">Products</a>
+        <a href="{{ url_for('categories') }}">Categories</a>
+        <a class="active" href="{{ url_for('customers') }}">Customers</a>
+        <a href="{{ url_for('sales') }}">Sales & Billing</a>
+        <a href="{{ url_for('reports') }}">Reports</a>
+    </aside>
+
+    <main class="main-content">
+
+        <h1>Edit Customer</h1>
+
+        <section class="welcome">
+
+            <form method="POST">
+
+                <label>Customer Name</label>
+                <input type="text"
+                       name="customer_name"
+                       value="{{ customer.customer_name }}"
+                       required>
+
+                <br><br>
+
+                <label>Phone Number</label>
+                <input type="tel"
+                       name="phone"
+                       value="{{ customer.phone or '' }}">
+
+                <br><br>
+
+                <label>Email Address</label>
+                <input type="email"
+                       name="email"
+                       value="{{ customer.email or '' }}">
+
+                <br><br>
+
+                <label>Address</label>
+                <textarea name="address"
+                          rows="3">{{ customer.address or '' }}</textarea>
+
+                <br><br>
+
+                <button type="submit">Update Customer</button>
+
+                <a href="{{ url_for('customers') }}">Cancel</a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

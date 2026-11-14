@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retail Management System</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>RetailPro</h2>
+        <p class="menu-title">MAIN MENU</p>
+        <a class="active" href="/">Dashboard</a>
+        <a href="{{ url_for('products') }}">Products</a>
+        <a href="{{ url_for('categories') }}">Categories</a>
+        <a href="{{ url_for('customers') }}">Customers</a>
+        <a href="{{ url_for('sales') }}">Sales & Billing</a>
+        <a href="{{ url_for('reports') }}">Reports</a>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to Retail Shopping Management System</p>
+            </div>
+            <div>
+    <span class="admin">Administrator</span>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</div>
+        </header>
+
+        <section class="cards">
+            <div class="card">
+                <p>Total Products</p>
+                <h2>{{ products }}</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Customers</p>
+                <h2>{{ customers }}</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Sales</p>
+                <h2>{{ sales }}</h2>
+            </div>
+        </section>
+
+        <section class="welcome">
+            <h2>Welcome to RetailPro!</h2>
+            <p>
+                Manage products, inventory, customers and sales
+                from one convenient dashboard.
+            </p>
+        </section>
+    </main>
+<!-- Monthly Sales Chart -->
+<div class="dashboard-card" style="margin: 25px 0; padding: 25px;">
+    <h2>Monthly Sales Overview</h2>
+    <canvas id="monthlySalesChart"></canvas>
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const ctx = document.getElementById('monthlySalesChart');
+
+new Chart(ctx, {
+    type: 'bar',
+
+    data: {
+        labels: {{ monthly_labels | tojson }},
+        datasets: [{
+            label: 'Monthly Revenue (₹)',
+            data: {{ monthly_totals | tojson }},
+            backgroundColor: '#3498db',
+            borderColor: '#2980b9',
+            borderWidth: 1,
+            borderRadius: 6
+        }]
+    },
+
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Revenue (₹)'
+                }
+            },
+            x: {
+                title: {
+                    display: true,
+                    text: 'Month'
+                }
+            }
+        }
+    }
+});
+</script>
+<!-- Category-wise Sales Chart -->
+<div class="dashboard-card" style="margin: 25px 0; padding: 25px;">
+    <h2>Category-wise Sales Overview</h2>
+    <canvas id="categorySalesChart"></canvas>
+</div>
+
+<script>
+const categoryCtx = document.getElementById('categorySalesChart');
+
+new Chart(categoryCtx, {
+    type: 'doughnut',
+
+    data: {
+        labels: {{ category_labels | tojson }},
+        datasets: [{
+            label: 'Category Revenue (₹)',
+            data: {{ category_totals | tojson }},
+            backgroundColor: [
+                '#3498db',
+                '#2ecc71',
+                '#f1c40f',
+                '#e74c3c',
+                '#9b59b6',
+                '#e67e22',
+                '#1abc9c'
+            ],
+            borderWidth: 2
+        }]
+    },
+
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+<!-- Best Selling Products Chart -->
+<div class="dashboard-card" style="margin: 25px 0; padding: 25px;">
+    <h2>Top 5 Best-Selling Products</h2>
+    <canvas id="bestSellerChart"></canvas>
+</div>
+
+<script>
+const bestSellerCtx = document.getElementById('bestSellerChart');
+
+new Chart(bestSellerCtx, {
+    type: 'bar',
+
+    data: {
+        labels: {{ best_seller_labels | tojson }},
+        datasets: [{
+            label: 'Quantity Sold',
+            data: {{ best_seller_totals | tojson }},
+            backgroundColor: '#2ecc71',
+            borderColor: '#27ae60',
+            borderWidth: 1,
+            borderRadius: 6
+        }]
+    },
+
+    options: {
+        responsive: true,
+        indexAxis: 'y',
+        scales: {
+            x: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Quantity Sold'
+                }
+            }
+        }
+    }
+});
+</script>
+<!-- Stock Analysis Chart -->
+<div class="dashboard-card" style="margin: 25px 0; padding: 25px;">
+    <h2>Stock Analysis Overview</h2>
+    <canvas id="stockAnalysisChart"></canvas>
+</div>
+
+<script>
+const stockCtx = document.getElementById('stockAnalysisChart');
+
+new Chart(stockCtx, {
+    type: 'pie',
+
+    data: {
+        labels: {{ stock_labels | tojson }},
+        datasets: [{
+            label: 'Number of Products',
+            data: {{ stock_totals | tojson }},
+            backgroundColor: [
+                '#2ecc71',
+                '#f1c40f',
+                '#e74c3c'
+            ],
+            borderWidth: 2
+        }]
+    },
+
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+</body>
+</html>

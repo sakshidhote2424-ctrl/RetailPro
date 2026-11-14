@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales & Billing - RetailPro</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>RetailPro</h2>
+        <p class="menu-title">MAIN MENU</p>
+
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('products') }}">Products</a>
+        <a href="{{ url_for('categories') }}">Categories</a>
+        <a href="{{ url_for('customers') }}">Customers</a>
+        <a class="active" href="{{ url_for('sales') }}">Sales & Billing</a>
+        <a href="#">Reports</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Sales & Billing</h1>
+                <p>Create bills and manage sales.</p>
+            </div>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="success-message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="welcome">
+            <h2>Create New Bill</h2>
+
+            <form method="POST">
+
+                <label>Select Customer (optional)</label>
+                <select name="customer_id">
+                    <option value="">Walk-in Customer</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.customer_id }}">
+                        {{ customer.customer_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <h3>Bill Products</h3>
+
+                <div id="product-rows">
+
+                    <div class="sale-product-row">
+                        <select name="product_id" required>
+                            <option value="">Choose Product</option>
+                            {% for product in products %}
+                            <option value="{{ product.product_id }}">
+                                {{ product.product_name }} —
+                                ₹{{ product.price }} (Stock: {{ product.stock_quantity }})
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <input type="number"
+                               name="quantity"
+                               min="1"
+                               value="1"
+                               required>
+
+                        <button type="button"
+                                class="remove-product"
+                                onclick="this.parentElement.remove()">
+                            Remove
+                        </button>
+                    </div>
+
+                </div>
+
+                <button type="button" onclick="addProductRow()">
+                    + Add Another Product
+                </button>
+
+                <br><br>
+
+                <button type="submit">Create Bill</button>
+
+            </form>
+        </section>
+
+        <section class="welcome">
+            <h2>Sales History</h2>
+
+            <table border="1" cellpadding="12"
+                   cellspacing="0" width="100%">
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Total Amount</th>
+                        <th>Invoice</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td>{{ sale.sale_id }}</td>
+                        <td>{{ sale.sale_date }}</td>
+                        <td>{{ sale.customer_name or 'Walk-in Customer' }}</td>
+                        <td>₹{{ sale.grand_total }}</td>
+                        <td>
+    <a href="{{ url_for('invoice', sale_id=sale.sale_id) }}"
+       target="_blank">
+        View Invoice
+    </a>
+</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No sales recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <template id="product-row-template">
+        <div class="sale-product-row">
+            <select name="product_id" required>
+                <option value="">Choose Product</option>
+                {% for product in products %}
+                <option value="{{ product.product_id }}">
+                    {{ product.product_name }} —
+                    ₹{{ product.price }} (Stock: {{ product.stock_quantity }})
+                </option>
+                {% endfor %}
+            </select>
+
+            <input type="number"
+                   name="quantity"
+                   min="1"
+                   value="1"
+                   required>
+
+            <button type="button"
+                    class="remove-product"
+                    onclick="this.parentElement.remove()">
+                Remove
+            </button>
+        </div>
+    </template>
+
+    <script>
+        function addProductRow() {
+            const template = document.getElementById(
+                "product-row-template"
+            );
+
+            const newRow = template.content.cloneNode(true);
+
+            document.getElementById("product-rows").appendChild(newRow);
+        }
+    </script>
+
+</body>
+</html>
