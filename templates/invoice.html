@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Invoice</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 30px 15px;
+    color: #1e293b;
+}
+        .invoice {
+            max-width: 750px;
+            margin: 20px auto;
+            padding: 45px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px
+            rgba(0,0,0,0.08);
+        }
+
+        .invoice-header {
+            text-align: center;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+        .invoice-header h1 {
+    font-size: 32px;
+    margin: 0 0 10px;
+    color: #1e40af;
+}
+
+.invoice-header h2 {
+    margin: 8px 0;
+    font-size: 23px;
+}
+
+.invoice-header p {
+    margin: 8px 0 0;
+    color: #64748b;
+}
+
+.invoice h3 {
+    margin-top: 22px;
+    margin-bottom: 15px;
+}
+
+.invoice > p {
+    margin: 12px 0;
+    line-height: 1.6;
+}
+        .invoice table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        .invoice th, .invoice td {
+            border: 1px solid #dbe3ee;
+            padding: 15px 12px;
+            text-align: left;
+        }
+
+        .invoice th {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .invoice td {
+            line-height: 1.5;
+        }
+
+        .total {
+            text-align: right;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+        .total p {
+    margin: 12px 0;
+    line-height: 1.5;
+}
+
+.total h2 {
+    margin-top: 22px;
+    color: #1e40af;
+}
+
+.print-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 25px;
+}
+
+.back-button {
+    margin-left: 15px;
+}
+        @media print {
+            body {
+        background: white;
+        padding: 0;
+    }
+
+    .invoice {
+        box-shadow: none;
+        border: none;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .print-button,
+    .back-button {
+        display: none;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+<div class="invoice">
+
+    <div class="invoice-header">
+        <h1>RetailPro</h1>
+        <h2>Customer Invoice</h2>
+        <p>Organized Retail Shopping Management System</p>
+    </div>
+
+    <h3>Bill Number: {{ sale.sale_id }}</h3>
+    <p>Date: {{ sale.sale_date }}</p>
+    <p>Customer: {{ sale.customer_name or 'Walk-in Customer' }}</p>
+
+    <table>
+        <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+
+        {% for item in items %}
+        <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ item.unit_price }}</td>
+            <td>₹{{ item.total_price }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="total">
+        <p>Subtotal: ₹{{ sale.subtotal }}</p>
+        <p>Tax: ₹{{ sale.tax }}</p>
+        <p>Discount: ₹{{ sale.discount }}</p>
+        <h2>Grand Total: ₹{{ sale.grand_total }}</h2>
+    </div>
+
+    <h3>Thank you for shopping with us!</h3>
+
+    <button class="print-button" onclick="window.print()">
+        Print Invoice
+    </button>
+
+    <a class="back-button" href="{{ url_for('sales') }}">
+        Back to Sales
+    </a>
+
+</div>
+
+</body>
+</html>
