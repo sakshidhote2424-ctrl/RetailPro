@@ -12,10 +12,11 @@
     <aside class="sidebar">
         <h2>RetailPro</h2>
         <p class="menu-title">MAIN MENU</p>
-        <a class="active" href="/">Dashboard</a>
+        <a class="active" href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('products') }}">Products</a>
         <a href="{{ url_for('categories') }}">Categories</a>
         <a href="{{ url_for('customers') }}">Customers</a>
+        <a href="{{ url_for('admin_customer_orders') }}">Customer Orders</a>
         <a href="{{ url_for('sales') }}">Sales & Billing</a>
         <a href="{{ url_for('reports') }}">Reports</a>
     </aside>
@@ -28,7 +29,8 @@
             </div>
             <div>
     <span class="admin">Administrator</span>
-    <a href="{{ url_for('logout') }}" > Logout </a>
+    <a href="{{ url_for('logout') }}" > Logout
+</a>
 </div>
         </header>
 
@@ -56,7 +58,7 @@
                 from one convenient dashboard.
             </p>
         </section>
-    </main>
+    
 <!-- Monthly Sales Chart -->
 <div class="dashboard-card" style="margin: 25px 0; padding: 25px;">
     <h2>Monthly Sales Overview</h2>
@@ -122,14 +124,14 @@ new Chart(categoryCtx, {
             label: 'Category Revenue (₹)',
             data: {{ category_totals | tojson }},
             backgroundColor: [
-                '#3498db',
-                '#2ecc71',
-                '#f1c40f',
-                '#e74c3c',
-                '#9b59b6',
-                '#e67e22',
-                '#1abc9c'
-            ],
+    '#3498db',
+    '#2ecc71',
+    '#f1c40f',
+    '#5dade2',
+    '#9b59b6',
+    '#48c9b0',
+    '#1abc9c'
+],
             borderWidth: 2
         }]
     },
@@ -201,10 +203,10 @@ new Chart(stockCtx, {
             label: 'Number of Products',
             data: {{ stock_totals | tojson }},
             backgroundColor: [
-                '#2ecc71',
-                '#f1c40f',
-                '#e74c3c'
-            ],
+    '#2ecc71',
+    '#f1c40f',
+    '#3498db'
+],
             borderWidth: 2
         }]
     },
@@ -219,5 +221,6 @@ new Chart(stockCtx, {
     }
 });
 </script>
+</main>
 </body>
 </html>
