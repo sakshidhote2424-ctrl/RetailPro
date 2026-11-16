@@ -2,13 +2,16 @@ from flask import (
     Flask, render_template, request,
     redirect, url_for, session, flash
 )
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from functools import wraps
 from database import get_db_connection
 from decimal import Decimal, InvalidOperation
 import os
 
 app = Flask(__name__)
+
+print("TEMPLATE FOLDER:", app.template_folder)
+print("TEMPLATE FILE EXISTS:", os.path.exists("templates/customer_orders.html"))
 
 app.secret_key = os.getenv(
     "FLASK_SECRET_KEY",
@@ -24,6 +27,573 @@ def login_required(function):
         return function(*args, **kwargs)
     return wrapper
 
+@app.route("/customer/register", methods=["GET", "POST"])
+
+def customer_register():
+
+    if request.method == "POST":
+
+        customer_name = request.form.get("customer_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        email = request.form.get("email", "").strip()
+        address = request.form.get("address", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if password != confirm_password:
+            flash("Passwords do not match.")
+            return redirect(url_for("customer_register"))
+
+        if len(password) < 8:
+            flash("Password must contain at least 8 characters.")
+            return redirect(url_for("customer_register"))
+
+        connection = None
+        cursor = None
+
+        try:
+            connection = get_db_connection()
+            cursor = connection.cursor()
+
+            cursor.execute(
+                "SELECT customer_id FROM customers WHERE email = %s",
+                (email,)
+            )
+
+            if cursor.fetchone():
+                flash("This email is already registered.")
+                return redirect(url_for("customer_register"))
+
+            cursor.execute(
+                """
+                INSERT INTO customers
+                (customer_name, phone, email, address)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (customer_name, phone, email, address)
+            )
+
+            customer_id = cursor.lastrowid
+
+            password_hash = generate_password_hash(password)
+
+            cursor.execute(
+                """
+                INSERT INTO customer_accounts
+                (customer_id, password_hash)
+                VALUES (%s, %s)
+                """,
+                (customer_id, password_hash)
+            )
+
+            connection.commit()
+
+            flash("Registration successful! Please log in.")
+            return redirect(url_for("customer_login"))
+
+        except Exception as error:
+            if connection:
+                connection.rollback()
+
+            print("CUSTOMER REGISTRATION ERROR:", error)
+            flash("Registration failed. Please try again.")
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection and connection.is_connected():
+                connection.close()
+
+    return render_template("customer_register.html")
+
+@app.route("/customer/login", methods=["GET", "POST"])
+def customer_login():
+
+    if request.method == "POST":
+
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+
+        connection = None
+        cursor = None
+
+        try:
+            connection = get_db_connection()
+            cursor = connection.cursor(dictionary=True)
+
+            cursor.execute(
+                """
+                SELECT c.customer_id, c.customer_name, ca.password_hash
+                FROM customers c
+                JOIN customer_accounts ca
+                ON c.customer_id = ca.customer_id
+                WHERE c.email = %s
+                """,
+                (email,)
+            )
+
+            customer = cursor.fetchone()
+
+            if customer and check_password_hash(
+                customer["password_hash"], password
+            ):
+                session["customer_id"] = customer["customer_id"]
+                session["customer_name"] = customer["customer_name"]
+
+                flash("Login successful!")
+                return redirect(url_for("customer_dashboard"))
+
+            flash("Invalid email or password.")
+
+        except Exception as error:
+            print("CUSTOMER LOGIN ERROR:", error)
+            flash("Login failed. Please try again.")
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection and connection.is_connected():
+                connection.close()
+
+    return render_template("customer_login.html")
+
+@app.route("/customer/dashboard")
+def customer_dashboard():
+
+    if "customer_id" not in session:
+        flash("Please log in to continue.")
+        return redirect(url_for("customer_login"))
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT product_id, product_name, price,
+                   stock_quantity, description
+            FROM products
+            WHERE stock_quantity > 0
+            ORDER BY product_name
+        """)
+
+        products = cursor.fetchall()
+
+        return render_template(
+            "customer_dashboard.html",
+            products=products,
+            customer_name=session.get("customer_name")
+        )
+
+    except Exception as error:
+        print("CUSTOMER DASHBOARD ERROR:", error)
+        flash("Unable to load products. Please try again.")
+        return redirect(url_for("customer_login"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+@app.route("/customer/add-to-cart/<int:product_id>", methods=["POST"])
+def customer_add_to_cart(product_id):
+
+    if "customer_id" not in session:
+        return redirect(url_for("customer_login"))
+
+    connection = None
+    cursor = None
+
+    try:
+        quantity = int(request.form.get("quantity", 1))
+
+        if quantity < 1:
+            flash("Please enter a valid quantity.")
+            return redirect(url_for("customer_dashboard"))
+
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT stock_quantity FROM products WHERE product_id = %s",
+            (product_id,)
+        )
+
+        product = cursor.fetchone()
+
+        if not product or product["stock_quantity"] < quantity:
+            flash("Product unavailable or insufficient stock.")
+            return redirect(url_for("customer_dashboard"))
+
+        cart = session.get("customer_cart", {})
+        key = str(product_id)
+
+        new_quantity = cart.get(key, 0) + quantity
+
+        if new_quantity > product["stock_quantity"]:
+            flash("Requested quantity exceeds available stock.")
+        else:
+            cart[key] = new_quantity
+            session["customer_cart"] = cart
+            flash("Product added to cart successfully!")
+
+    except (ValueError, TypeError):
+        flash("Please enter a valid quantity.")
+
+    except Exception as error:
+        print("ADD TO CART ERROR:", error)
+        flash("Unable to add product to cart.")
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+    return redirect(url_for("customer_dashboard"))
+
+@app.route("/customer/cart")
+def customer_cart():
+
+    if "customer_id" not in session:
+        flash("Please log in to continue.")
+        return redirect(url_for("customer_login"))
+
+    cart = session.get("customer_cart", {})
+    cart_items = []
+    total = Decimal("0.00")
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        for product_id, quantity in cart.items():
+
+            cursor.execute(
+                """
+                SELECT product_id, product_name, price,
+                       stock_quantity
+                FROM products
+                WHERE product_id = %s
+                """,
+                (int(product_id),)
+            )
+
+            product = cursor.fetchone()
+
+            if product:
+                price = Decimal(str(product["price"]))
+                subtotal = price * quantity
+
+                cart_items.append({
+                    "product_name": product["product_name"],
+                    "price": price,
+                    "quantity": quantity,
+                    "subtotal": subtotal
+                })
+
+                total += subtotal
+
+        return render_template(
+            "customer_cart.html",
+            cart_items=cart_items,
+            total=total
+        )
+
+    except Exception as error:
+        print("CUSTOMER CART ERROR:", error)
+        flash("Unable to load your shopping cart.")
+        return redirect(url_for("customer_dashboard"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+@app.route("/customer/place-order", methods=["POST"])
+def customer_place_order():
+
+    if "customer_id" not in session:
+        return redirect(url_for("customer_login"))
+
+    cart = session.get("customer_cart", {})
+
+    if not cart:
+        flash("Your shopping cart is empty.")
+        return redirect(url_for("customer_cart"))
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        connection.start_transaction()
+        cursor = connection.cursor(dictionary=True)
+
+        total = Decimal("0.00")
+        order_items = []
+
+        for product_id, quantity in cart.items():
+
+            quantity = int(quantity)
+
+            if quantity < 1:
+                raise ValueError("Invalid product quantity.")
+
+            cursor.execute(
+                """
+                SELECT product_id, product_name, price,
+                       stock_quantity
+                FROM products
+                WHERE product_id = %s
+                FOR UPDATE
+                """,
+                (int(product_id),)
+            )
+
+            product = cursor.fetchone()
+
+            if not product:
+                raise ValueError("A product is no longer available.")
+
+            if product["stock_quantity"] < quantity:
+                raise ValueError(
+                    f"Insufficient stock for {product['product_name']}."
+                )
+
+            price = Decimal(str(product["price"]))
+            subtotal = price * quantity
+            total += subtotal
+
+            order_items.append({
+                "product_id": product["product_id"],
+                "product_name": product["product_name"],
+                "quantity": quantity,
+                "price": price,
+                "subtotal": subtotal
+            })
+
+        cursor.execute(
+            """
+            INSERT INTO customer_orders
+            (customer_id, total_amount, order_status)
+            VALUES (%s, %s, %s)
+            """,
+            (session["customer_id"], total, "Pending")
+        )
+
+        order_id = cursor.lastrowid
+
+        for item in order_items:
+
+            cursor.execute(
+                """
+                INSERT INTO customer_order_items
+                (order_id, product_id, product_name,
+                 quantity, unit_price, subtotal)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    order_id,
+                    item["product_id"],
+                    item["product_name"],
+                    item["quantity"],
+                    item["price"],
+                    item["subtotal"]
+                )
+            )
+
+            cursor.execute(
+                """
+                UPDATE products
+                SET stock_quantity = stock_quantity - %s
+                WHERE product_id = %s
+                """,
+                (item["quantity"], item["product_id"])
+            )
+
+        connection.commit()
+
+        session.pop("customer_cart", None)
+
+        flash(f"Order placed successfully! Order ID: {order_id}")
+        return redirect(url_for("customer_dashboard"))
+
+    except Exception as error:
+        if connection:
+            connection.rollback()
+
+        print("CUSTOMER ORDER ERROR:", error)
+        flash(str(error) if isinstance(error, ValueError)
+              else "Unable to place your order. Please try again.")
+
+        return redirect(url_for("customer_cart"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+@app.route("/customer/orders")
+def customer_orders():
+
+    if "customer_id" not in session:
+        flash("Please log in to continue.")
+        return redirect(url_for("customer_login"))
+
+    connection = None
+    cursor = None
+    orders = []
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT order_id, total_amount,
+                   order_status, order_date
+            FROM customer_orders
+            WHERE customer_id = %s
+            ORDER BY order_date DESC
+            """,
+            (session["customer_id"],)
+        )
+
+        orders = cursor.fetchall()
+        for order in orders:
+            cursor.execute(
+                """
+                SELECT product_name, quantity, unit_price, subtotal
+                FROM customer_order_items
+                WHERE order_id = %s
+                """,
+                (order["order_id"],)
+            )
+
+            order["items"] = cursor.fetchall()
+        print("LOGGED IN CUSTOMER ID:", session["customer_id"])
+        print("FETCHED ORDERS:", orders)
+
+        for order in orders:
+
+            cursor.execute(
+                """
+                SELECT product_name, quantity, subtotal
+                FROM customer_order_items
+                WHERE order_id = %s
+                """,
+                (order["order_id"],)
+            )
+
+            order["items"] = cursor.fetchall()
+
+        return render_template(
+            "customer_orders.html",
+            orders=orders
+        )
+
+    except Exception as error:
+          print("CUSTOMER ORDERS ERROR:", error)
+          flash(f"Order Error: {error}")
+          return redirect(url_for("customer_dashboard"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+@app.route("/customer/cancel-order/<int:order_id>", methods=["POST"])
+def customer_cancel_order(order_id):
+
+    if "customer_id" not in session:
+        flash("Please log in to continue.")
+        return redirect(url_for("customer_login"))
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        connection.start_transaction()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT order_status
+            FROM customer_orders
+            WHERE order_id = %s AND customer_id = %s
+            FOR UPDATE
+        """, (order_id, session["customer_id"]))
+
+        order = cursor.fetchone()
+
+        if not order:
+            connection.rollback()
+            flash("Order not found.")
+            return redirect(url_for("customer_orders"))
+
+        if order["order_status"] != "Pending":
+            connection.rollback()
+            flash("Only pending orders can be cancelled.")
+            return redirect(url_for("customer_orders"))
+
+        cursor.execute("""
+            SELECT product_id, quantity
+            FROM customer_order_items
+            WHERE order_id = %s
+        """, (order_id,))
+
+        items = cursor.fetchall()
+
+        for item in items:
+            cursor.execute("""
+                UPDATE products
+                SET stock_quantity = stock_quantity + %s
+                WHERE product_id = %s
+            """, (item["quantity"], item["product_id"]))
+
+        cursor.execute("""
+            UPDATE customer_orders
+            SET order_status = 'Cancelled'
+            WHERE order_id = %s
+        """, (order_id,))
+
+        connection.commit()
+
+        flash("Your order has been cancelled successfully!")
+
+    except Exception as error:
+        if connection:
+            connection.rollback()
+
+        print("CUSTOMER ORDER CANCELLATION ERROR:", error)
+        flash("Unable to cancel your order. Please try again.")
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+    return redirect(url_for("customer_orders"))
+
+@app.route("/customer/logout")
+def customer_logout():
+
+    session.pop("customer_id", None)
+    session.pop("customer_name", None)
+
+    flash("You have been logged out successfully.")
+    return redirect(url_for("customer_login"))            
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -71,6 +641,10 @@ def login():
 
 
 @app.route("/")
+def welcome():
+    return render_template("welcome.html")
+
+@app.route("/admin/dashboard")
 @login_required
 def dashboard():
 
@@ -193,6 +767,169 @@ def dashboard():
         if connection and connection.is_connected():
             connection.close()
 
+@app.route("/admin/customer-orders")
+@login_required
+def admin_customer_orders():
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT
+                co.order_id,
+                c.customer_name,
+                co.order_date,
+                co.total_amount,
+                co.order_status
+            FROM customer_orders co
+            JOIN customers c
+                ON co.customer_id = c.customer_id
+            ORDER BY co.order_date DESC
+        """)
+
+        orders = cursor.fetchall()
+
+        for order in orders:
+            cursor.execute(
+                """
+                SELECT product_name, quantity, unit_price, subtotal
+                FROM customer_order_items
+                WHERE order_id = %s
+                """,
+                (order["order_id"],)
+            )
+
+            order["items"] = cursor.fetchall()
+
+        return render_template(
+            "admin_customer_orders.html",
+            orders=orders
+        )
+
+    except Exception as error:
+        print("ADMIN CUSTOMER ORDERS ERROR:", error)
+        return f"Customer orders error: {error}", 500
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+@app.route("/admin/customer-order/<int:order_id>")
+@login_required
+def admin_order_details(order_id):
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT
+                co.order_id,
+                co.order_date,
+                co.total_amount,
+                co.order_status,
+                c.customer_name,
+                c.phone,
+                c.email,
+                c.address
+            FROM customer_orders co
+            JOIN customers c
+                ON co.customer_id = c.customer_id
+            WHERE co.order_id = %s
+        """, (order_id,))
+
+        order = cursor.fetchone()
+
+        if not order:
+            return "Order not found.", 404
+
+        cursor.execute("""
+            SELECT product_name, quantity,
+                   unit_price, subtotal
+            FROM customer_order_items
+            WHERE order_id = %s
+        """, (order_id,))
+
+        items = cursor.fetchall()
+
+        return render_template(
+            "admin_order_details.html",
+            order=order,
+            items=items
+        )
+
+    except Exception as error:
+        print("ADMIN ORDER DETAILS ERROR:", error)
+        return f"Order details error: {error}", 500
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+@app.route("/admin/update-order-status", methods=["POST"])
+@login_required
+def update_order_status():
+
+    order_id = request.form.get("order_id")
+    new_status = request.form.get("order_status")
+
+    allowed_statuses = [
+        "Pending",
+        "Processing",
+        "Shipped",
+        "Delivered",
+        "Cancelled"
+    ]
+
+    if new_status not in allowed_statuses:
+        flash("Invalid order status.")
+        return redirect(url_for("admin_customer_orders"))
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            UPDATE customer_orders
+            SET order_status = %s
+            WHERE order_id = %s
+            """,
+            (new_status, order_id)
+        )
+
+        connection.commit()
+
+        flash("Order status updated successfully!")
+
+    except Exception as error:
+        if connection:
+            connection.rollback()
+
+        print("ORDER STATUS UPDATE ERROR:", error)
+        flash("Unable to update order status.")
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+    return redirect(url_for("admin_customer_orders"))
 
 @app.route("/categories", methods=["GET", "POST"])
 @login_required
