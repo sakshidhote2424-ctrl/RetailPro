@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetailPro | Online Shopping</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/customer.css') }}">
+</head>
+<body>
+
+<nav class="customer-navbar">
+    <div class="customer-logo">Retail<span>Pro.</span></div>
+
+    <div class="customer-nav-links">
+        <a href="{{ url_for('customer_dashboard') }}">Home</a>
+        <a href="#products">Products</a>
+        <a href="{{ url_for('customer_orders') }}">My Orders</a>
+        <a href="{{ url_for('customer_cart') }}">Cart 🛒</a>
+        <a href="{{ url_for('customer_logout') }}">Logout</a>
+    </div>
+</nav>
+
+<main class="customer-container">
+
+    <section class="customer-hero">
+        <h1>Welcome, {{ customer_name }}!</h1>
+        <p>Discover quality products at great prices.</p>
+        <p style="margin-top:20px;">
+            Your everyday shopping, made simple.
+        </p>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="customer-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section id="products">
+        <h2 class="customer-heading">Explore Our Products</h2>
+        <p class="customer-subheading">
+            Find everything you need in one place.
+        </p>
+
+        <div class="customer-product-grid">
+
+            {% for product in products %}
+                <div class="customer-product-card">
+
+                    <h3>{{ product.product_name }}</h3>
+
+                    <p>{{ product.description or 'Quality product from RetailPro.' }}</p>
+
+                    <div class="customer-price">
+                        ₹{{ "%.2f"|format(product.price|float) }}
+                    </div>
+
+                    <p>
+                        {% if product.stock_quantity > 0 %}
+                            <span style="color:green;">
+                                In Stock: {{ product.stock_quantity }}
+                            </span>
+                        {% else %}
+                            <span style="color:red;">Out of Stock</span>
+                        {% endif %}
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for('customer_add_to_cart', product_id=product.product_id) }}">
+
+                        <label>Quantity</label>
+
+                        <input type="number"
+                               name="quantity"
+                               value="1"
+                               min="1"
+                               max="{{ product.stock_quantity }}"
+                               required
+                               style="width:75px; padding:9px; margin:10px 0; border:1px solid #ddd; border-radius:7px;">
+
+                        <br>
+
+                        <button type="submit" class="customer-btn">
+                            Add to Cart
+                        </button>
+
+                    </form>
+
+                </div>
+            {% else %}
+                <p>No products are currently available.</p>
+            {% endfor %}
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+    © 2026 RetailPro. All Rights Reserved.
+</footer>
+
+</body>
+</html>

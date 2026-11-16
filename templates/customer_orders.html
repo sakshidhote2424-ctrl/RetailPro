@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetailPro | My Orders</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/customer.css') }}">
+</head>
+<body>
+
+<nav class="customer-navbar">
+    <div class="customer-logo">Retail<span>Pro.</span></div>
+
+    <div class="customer-nav-links">
+        <a href="{{ url_for('customer_dashboard') }}">Home</a>
+        <a href="{{ url_for('customer_cart') }}">Cart 🛒</a>
+        <a href="{{ url_for('customer_orders') }}">My Orders</a>
+        <a href="{{ url_for('customer_logout') }}">Logout</a>
+    </div>
+</nav>
+
+<main class="customer-container">
+
+    <h2 class="customer-heading">My Orders</h2>
+    <p class="customer-subheading">
+        Track and view your shopping history.
+    </p>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+            <div class="customer-product-card"
+                 style="margin-bottom:22px;">
+
+                <h3>Order #{{ order.order_id }}</h3>
+
+                <p>
+                    Order Date: {{ order.order_date }}
+                </p>
+
+                <p>
+                    Status:
+                    <strong>{{ order.order_status }}</strong>
+                </p>
+
+                {% if order.order_status == 'Pending' %}
+    <form method="POST"
+          action="{{ url_for('customer_cancel_order', order_id=order.order_id) }}"
+          onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+        <button type="submit"
+                style="background:#dc2626;
+                       color:white;
+                       padding:9px 15px;
+                       border:none;
+                       border-radius:6px;
+                       cursor:pointer;">
+            Cancel Order
+        </button>
+
+    </form>
+{% endif %}
+
+                <hr style="margin:15px 0;">
+
+                <h4>Products</h4>
+
+                {% for item in order["items"] %}
+                    <p>
+                        {{ item.product_name }}
+                        × {{ item.quantity }}
+                        — ₹{{ "%.2f"|format(item.subtotal|float) }}
+                    </p>
+                {% endfor %}
+
+                <div class="customer-price">
+                    Total: ₹{{ "%.2f"|format(order.total_amount|float) }}
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="customer-product-card">
+            <h3>No orders yet!</h3>
+            <p>Your placed orders will appear here.</p>
+
+            <a href="{{ url_for('customer_dashboard') }}"
+               class="customer-btn">
+                Start Shopping
+            </a>
+        </div>
+
+    {% endif %}
+
+</main>
+
+<footer class="customer-footer">
+    © 2026 RetailPro. All Rights Reserved.
+</footer>
+
+</body>
+</html>

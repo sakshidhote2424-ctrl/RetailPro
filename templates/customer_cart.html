@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetailPro | Shopping Cart</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/customer.css') }}">
+</head>
+<body>
+
+<nav class="customer-navbar">
+    <div class="customer-logo">Retail<span>Pro.</span></div>
+
+    <div class="customer-nav-links">
+        <a href="{{ url_for('customer_dashboard') }}">Home</a>
+        <a href="{{ url_for('customer_cart') }}">My Cart</a>
+        <a href="{{ url_for('customer_logout') }}">Logout</a>
+    </div>
+</nav>
+
+<main class="customer-container">
+
+    <h2 class="customer-heading">My Shopping Cart</h2>
+    <p class="customer-subheading">
+        Review your selected products.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="customer-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if cart_items %}
+
+        {% for item in cart_items %}
+            <div class="customer-product-card"
+                 style="margin-bottom:15px;">
+
+                <h3>{{ item.product_name }}</h3>
+
+                <p>Price: ₹{{ "%.2f"|format(item.price|float) }}</p>
+
+                <p>Quantity: {{ item.quantity }}</p>
+
+                <p>
+                    Subtotal:
+                    <strong>
+                        ₹{{ "%.2f"|format(item.subtotal|float) }}
+                    </strong>
+                </p>
+
+            </div>
+        {% endfor %}
+
+        <div class="customer-product-card">
+            <h3>Order Summary</h3>
+
+            <div class="customer-price">
+                Total: ₹{{ "%.2f"|format(total|float) }}
+            </div>
+
+            <form method="POST" action="{{ url_for('customer_place_order') }}">
+            <button type="submit" class="customer-btn">
+               Place Order - Cash on Delivery
+            </button>
+</form>
+        </div>
+
+    {% else %}
+
+        <div class="customer-product-card">
+            <h3>Your cart is empty!</h3>
+            <p>Explore our products and add something you like.</p>
+
+            <a href="{{ url_for('customer_dashboard') }}"
+               class="customer-btn">
+                Continue Shopping
+            </a>
+        </div>
+
+    {% endif %}
+
+</main>
+
+<footer class="customer-footer">
+    © 2026 RetailPro. All Rights Reserved.
+</footer>
+
+</body>
+</html>

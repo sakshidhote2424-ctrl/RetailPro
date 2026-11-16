@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetailPro | Customer Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/customer.css') }}">
+</head>
+<body>
+
+<nav class="customer-navbar">
+    <div class="customer-logo">Retail<span>Pro.</span></div>
+    <div class="customer-nav-links">
+        <a href="{{ url_for('customer_register') }}">Create Account</a>
+    </div>
+</nav>
+
+<div class="customer-form-card">
+
+    <h2>Welcome Back!</h2>
+
+    <p style="text-align:center; color:#64748b; margin-bottom:20px;">
+        Login to continue shopping with RetailPro.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="customer-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Enter your password" required>
+
+        <button type="submit" class="customer-btn">
+            Login to Account
+        </button>
+
+    </form>
+
+    <p style="text-align:center; margin-top:22px;">
+        New to RetailPro?
+        <a href="{{ url_for('customer_register') }}"
+           style="color:#2563eb; font-weight:600;">
+            Create an account
+        </a>
+    </p>
+
+</div>
+
+<footer class="customer-footer">
+    © 2026 RetailPro. All Rights Reserved.
+</footer>
+
+</body>
+</html>
