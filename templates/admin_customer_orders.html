@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RetailPro | Customer Orders</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #172554;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+            color: white;
+        }
+
+        .sidebar h2 {
+            font-size: 25px;
+            margin-bottom: 40px;
+        }
+
+        .sidebar h2 span {
+            color: #60a5fa;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #94a3b8;
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .top-header h1 {
+            font-size: 28px;
+            color: #172554;
+        }
+
+        .top-header p {
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .back-btn {
+            background: #172554;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: #2563eb;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+            border-left: 5px solid #2563eb;
+        }
+
+        .summary-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            font-size: 30px;
+            color: #172554;
+        }
+
+        .orders-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+            overflow-x: auto;
+        }
+
+        .orders-card h2 {
+            color: #172554;
+            margin-bottom: 22px;
+            font-size: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #475569;
+            text-align: left;
+            padding: 15px;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 17px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .order-id {
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .amount {
+            font-weight: 700;
+            color: #172554;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 15px;
+            color: #64748b;
+        }
+
+        .empty-message h3 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .sidebar h2 {
+                margin-bottom: 15px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+
+        .status.pending {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.status.processing {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status.shipped {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.status.delivered {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status.cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>Retail<span>Pro.</span></h2>
+
+    <p class="menu-title">MAIN MENU</p>
+
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('products') }}">Products</a>
+    <a href="{{ url_for('categories') }}">Categories</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a class="active" href="{{ url_for('admin_customer_orders') }}">Customer Orders</a>
+    <a href="{{ url_for('sales') }}">Sales & Billing</a>
+    <a href="{{ url_for('reports') }}">Reports</a>
+</aside>
+
+<main class="main-content">
+
+    <div class="top-header">
+        <div>
+            <h1>Customer Orders</h1>
+            <p>Manage and monitor online customer orders.</p>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="back-btn">
+            ← Dashboard
+        </a>
+    </div>
+
+    <div class="summary-card">
+        <h3>TOTAL CUSTOMER ORDERS</h3>
+        <h2>{{ orders|length }}</h2>
+    </div>
+
+    <div class="orders-card">
+
+        <h2>Recent Orders</h2>
+
+        {% if orders %}
+<div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+
+    <input type="text"
+           id="orderSearch"
+           placeholder="Search Order ID or Customer Name..."
+           onkeyup="filterOrders()"
+           style="padding:12px; width:300px; border:1px solid #cbd5e1; border-radius:7px;">
+
+    <select id="statusFilter"
+            onchange="filterOrders()"
+            style="padding:12px; border:1px solid #cbd5e1; border-radius:7px;">
+
+        <option value="">All Order Status</option>
+        <option value="Pending">Pending</option>
+        <option value="Processing">Processing</option>
+        <option value="Shipped">Shipped</option>
+        <option value="Delivered">Delivered</option>
+        <option value="Cancelled">Cancelled</option>
+
+    </select>
+
+</div>
+
+        <table id="ordersTable">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Order Date</th>
+                    <th>Total Amount</th>
+                    <th>Order Status</th>
+                    <th>Proucts Ordered</th>
+                    <th>Action</th>
+                    <th>Update Status</th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td class="order-id">
+                        #{{ order.order_id }}
+                    </td>
+
+                    <td>
+                        {{ order.customer_name }}
+                    </td>
+
+                    <td>
+                        {{ order.order_date }}
+                    </td>
+
+                    <td class="amount">
+                        ₹{{ "%.2f"|format(order.total_amount|float) }}
+                    </td>
+
+                    <td>
+    <span class="status
+    {% if order.order_status == 'Pending' %}pending
+    {% elif order.order_status == 'Processing' %}processing
+    {% elif order.order_status == 'Shipped' %}shipped
+    {% elif order.order_status == 'Delivered' %}delivered
+    {% elif order.order_status == 'Cancelled' %}cancelled
+    {% endif %}">
+    {{ order.order_status }}
+</span>
+</td>
+
+<td>
+    {% for item in order["items"] %}
+        <div style="margin-bottom: 8px;">
+            <strong>{{ item.product_name }}</strong><br>
+            Quantity: {{ item.quantity }}<br>
+            Price: ₹{{ item.unit_price }}<br>
+            Subtotal: ₹{{ item.subtotal }}
+        </div>
+    {% endfor %}
+</td>
+
+<td>
+    <a href="{{ url_for('admin_order_details', order_id=order.order_id) }}"
+       style="background:#172554;
+              color:white;
+              padding:9px 14px;
+              border-radius:6px;
+              text-decoration:none;
+              display:inline-block;">
+        View Details
+    </a>
+</td>
+
+<td>
+    <form method="POST"
+          action="{{ url_for('update_order_status') }}">
+
+        <input type="hidden"
+               name="order_id"
+               value="{{ order.order_id }}">
+
+        <select name="order_status" required
+                style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+
+            <option value="Pending"
+                {% if order.order_status == 'Pending' %}selected{% endif %}>
+                Pending
+            </option>
+
+            <option value="Processing"
+                {% if order.order_status == 'Processing' %}selected{% endif %}>
+                Processing
+            </option>
+
+            <option value="Shipped"
+                {% if order.order_status == 'Shipped' %}selected{% endif %}>
+                Shipped
+            </option>
+
+            <option value="Delivered"
+                {% if order.order_status == 'Delivered' %}selected{% endif %}>
+                Delivered
+            </option>
+
+            <option value="Cancelled"
+                {% if order.order_status == 'Cancelled' %}selected{% endif %}>
+                Cancelled
+            </option>
+
+        </select>
+
+        <button type="submit"
+                style="padding:8px 12px; background:#2563eb;
+                       color:white; border:none; border-radius:6px;
+                       cursor:pointer; margin-top:5px;">
+            Update
+        </button>
+
+    </form>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty-message">
+            <h3>No Customer Orders Yet</h3>
+            <p>New online orders will appear here.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="footer">
+        © 2026 RetailPro. All Rights Reserved.
+    </div>
+
+</main>
+
+<script>
+function filterOrders() {
+
+    const searchValue = document.getElementById("orderSearch").value.toLowerCase().trim();
+    const statusValue = document.getElementById("statusFilter").value.toLowerCase();
+
+    const table = document.getElementById("ordersTable");
+    const rows = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+    for (let i = 0; i < rows.length; i++) {
+
+        const cells = rows[i].getElementsByTagName("td");
+
+        const orderId = cells[0].innerText.toLowerCase();
+        const customerName = cells[1].innerText.toLowerCase();
+
+        const actualStatus = rows[i].querySelector(".status").innerText.trim().toLowerCase();
+
+        const matchesSearch =
+            orderId.includes(searchValue) ||
+            customerName.includes(searchValue);
+
+        const matchesStatus =
+            statusValue === "" || actualStatus === statusValue;
+
+        rows[i].style.display =
+            matchesSearch && matchesStatus ? "" : "none";
+    }
+}
+</script>
+
+</body>
+</html>

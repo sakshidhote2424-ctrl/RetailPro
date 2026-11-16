@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details | RetailPro</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #172554;
+        }
+
+        .back-btn {
+            background: #2563eb;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #172554;
+            margin-bottom: 18px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .detail {
+            line-height: 1.8;
+        }
+
+        .detail strong {
+            color: #64748b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #172554;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            color: #172554;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                overflow-x: auto;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Order Details</h1>
+
+        <a href="{{ url_for('admin_customer_orders') }}"
+           class="back-btn">
+            Back to Orders
+        </a>
+    </div>
+
+    <div class="card">
+        <h2>Order Information</h2>
+
+        <div class="details-grid">
+
+            <div class="detail">
+                <strong>Order ID:</strong>
+                #{{ order.order_id }}
+            </div>
+
+            <div class="detail">
+                <strong>Order Date:</strong>
+                {{ order.order_date }}
+            </div>
+
+            <div class="detail">
+                <strong>Order Status:</strong>
+                {{ order.order_status }}
+            </div>
+
+            <div class="detail">
+                <strong>Total Amount:</strong>
+                ₹{{ order.total_amount }}
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Customer Information</h2>
+
+        <div class="details-grid">
+
+            <div class="detail">
+                <strong>Name:</strong>
+                {{ order.customer_name }}
+            </div>
+
+            <div class="detail">
+                <strong>Phone:</strong>
+                {{ order.phone }}
+            </div>
+
+            <div class="detail">
+                <strong>Email:</strong>
+                {{ order.email }}
+            </div>
+
+            <div class="detail">
+                <strong>Address:</strong>
+                {{ order.address }}
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Products Ordered</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ item.unit_price }}</td>
+                    <td>₹{{ item.subtotal }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="total">
+            Total: ₹{{ order.total_amount }}
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

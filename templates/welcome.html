@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | RetailPro</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #172554;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: #172554;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            font-size: 27px;
+        }
+
+        nav span {
+            color: #93c5fd;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 20px 35px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            color: #64748b;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+        .portals {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 25px 20px 65px;
+            flex-wrap: wrap;
+        }
+
+        .portal-card {
+            background: white;
+            width: 340px;
+            padding: 35px 28px;
+            text-align: center;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+            transition: 0.3s;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .portal-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .portal-card h2 {
+            margin-bottom: 14px;
+            font-size: 24px;
+        }
+
+        .portal-card p {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            min-height: 52px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #172554;
+        }
+
+        .admin-btn {
+            background: #172554;
+        }
+
+        footer {
+            background: #172554;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        @media(max-width: 600px) {
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .portal-card {
+                width: 100%;
+                max-width: 360px;
+            }
+
+            nav {
+                padding: 18px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>Retail<span>Pro</span></h2>
+        <p>Retail Management System</p>
+    </nav>
+
+    <section class="hero">
+        <h1>Welcome to RetailPro</h1>
+
+        <p>
+            Your complete solution for smart retail shopping
+            and efficient store management.
+            <br>
+            Please select your portal to continue.
+        </p>
+    </section>
+
+    <section class="portals">
+
+        <div class="portal-card">
+            <div class="portal-icon">🛡️</div>
+
+            <h2>Admin Portal</h2>
+
+            <p>
+                Manage products, categories, customers,
+                sales, billing and customer orders.
+            </p>
+
+            <a href="{{ url_for('login') }}"
+               class="btn admin-btn">
+                Admin Login
+            </a>
+        </div>
+
+        <div class="portal-card">
+            <div class="portal-icon">🛍️</div>
+
+            <h2>Customer Portal</h2>
+
+            <p>
+                Explore products, add items to your cart,
+                place orders and track your purchases.
+            </p>
+
+            <a href="{{ url_for('customer_login') }}"
+               class="btn">
+                Customer Login
+            </a>
+        </div>
+
+    </section>
+
+    <footer>
+        © 2026 RetailPro | Organized Retail Shopping Management System
+    </footer>
+
+</body>
+</html>
