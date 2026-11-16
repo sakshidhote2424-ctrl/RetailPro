@@ -12,10 +12,11 @@
     <aside class="sidebar">
         <h2>RetailPro</h2>
         <p class="menu-title">MAIN MENU</p>
-        <a class="active" href="/">Dashboard</a>
+        <a class="active" href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('products') }}">Products</a>
         <a href="{{ url_for('categories') }}">Categories</a>
         <a href="{{ url_for('customers') }}">Customers</a>
+        <a href="{{ url_for('admin_customer_orders') }}">Customer Orders</a>
         <a href="{{ url_for('sales') }}">Sales & Billing</a>
         <a href="{{ url_for('reports') }}">Reports</a>
     </aside>
@@ -28,7 +29,7 @@
             </div>
             <div>
     <span class="admin">Administrator</span>
-    <a href="{{ url_for('logout') }}">Logout
+    <a href="{{ url_for('logout') }}" > Logout
 </a>
 </div>
         </header>
